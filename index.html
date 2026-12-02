@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent Calendar</title>
+<script>
+/* ==========================================================================
+   CONFIG — edit this part only.
+   --------------------------------------------------------------------------
+   Each entry is one day, in order: the first entry is December 1, the second
+   is December 2, and so on.
+
+   image   : path or URL of your picture, e.g. "images/day-01.jpg".
+             If the file is missing, a grey "Add your image here" box shows.
+   title   : the heading shown when the door is opened.
+   message : the short message shown under the title.
+
+   TO ADD MORE DAYS (up to 31): copy any line below, paste it at the end of
+   the list (before the closing "];"), and edit it. The grid grows to match.
+   Keep a comma after every entry except, optionally, the last.
+   ========================================================================== */
+const CONFIG = [
+  { image: "images/day-01.jpg", title: "Day 1 title", message: "Your short message for December 1." },
+  { image: "images/day-02.jpg", title: "Day 2 title", message: "Your short message for December 2." },
+  { image: "images/day-03.jpg", title: "Day 3 title", message: "Your short message for December 3." },
+  { image: "images/day-04.jpg", title: "Day 4 title", message: "Your short message for December 4." },
+  { image: "images/day-05.jpg", title: "Day 5 title", message: "Your short message for December 5." },
+  { image: "images/day-06.jpg", title: "Day 6 title", message: "Your short message for December 6." },
+  { image: "images/day-07.jpg", title: "Day 7 title", message: "Your short message for December 7." },
+  { image: "images/day-08.jpg", title: "Day 8 title", message: "Your short message for December 8." },
+  { image: "images/day-09.jpg", title: "Day 9 title", message: "Your short message for December 9." },
+  { image: "images/day-10.jpg", title: "Day 10 title", message: "Your short message for December 10." },
+  { image: "images/day-11.jpg", title: "Day 11 title", message: "Your short message for December 11." },
+  { image: "images/day-12.jpg", title: "Day 12 title", message: "Your short message for December 12." },
+  { image: "images/day-13.jpg", title: "Day 13 title", message: "Your short message for December 13." },
+  { image: "images/day-14.jpg", title: "Day 14 title", message: "Your short message for December 14." },
+  { image: "images/day-15.jpg", title: "Day 15 title", message: "Your short message for December 15." },
+  { image: "images/day-16.jpg", title: "Day 16 title", message: "Your short message for December 16." },
+  { image: "images/day-17.jpg", title: "Day 17 title", message: "Your short message for December 17." },
+  { image: "images/day-18.jpg", title: "Day 18 title", message: "Your short message for December 18." },
+  { image: "images/day-19.jpg", title: "Day 19 title", message: "Your short message for December 19." },
+  { image: "images/day-20.jpg", title: "Day 20 title", message: "Your short message for December 20." },
+  { image: "images/day-21.jpg", title: "Day 21 title", message: "Your short message for December 21." },
+  { image: "images/day-22.jpg", title: "Day 22 title", message: "Your short message for December 22." },
+  { image: "images/day-23.jpg", title: "Day 23 title", message: "Your short message for December 23." },
+  { image: "images/day-24.jpg", title: "Day 24 title", message: "Your short message for December 24." }
+  // , { image: "images/day-25.jpg", title: "Day 25 title", message: "..." }
+];
+
+const PAGE_TITLE = "Advent Calendar";
+const PAGE_SUBTITLE = "Open a door whenever you’re ready.";
+const MONTH_NAME = "December";
+</script>
+<style>
+:root {
+  --forest: #1a2e1a;
+  --moss: #4a5d3a;
+  --cream: #f5f0e1;
+  --white: #fffdf7;
+  --ink: #2b3a25;
+  --hand: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cream);
+  font-family: var(--serif);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 20% 0%, #5a6e48 0%, rgba(74,93,58,0) 55%),
+    linear-gradient(165deg, var(--moss) 0%, #2d4228 40%, var(--forest) 100%);
+  background-attachment: fixed;
+}
+header { text-align: center; padding: 3rem 1rem 1.5rem; }
+h1 { margin: 0; font-weight: 400; font-size: clamp(2rem, 6vw, 3.6rem); letter-spacing: .02em; color: var(--cream); }
+header p { margin: .6rem 0 0; font-style: italic; opacity: .8; }
+
+.grid {
+  max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem;
+  display: grid; gap: 2rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.door {
+  all: unset; box-sizing: border-box; cursor: pointer; display: block;
+  background: var(--white); padding: 10px 10px 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,.35), 0 12px 24px rgba(0,0,0,.3);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.door:nth-child(4n+1) { --tilt: -2deg; }
+.door:nth-child(4n+2) { --tilt: 1.5deg; }
+.door:nth-child(4n+3) { --tilt: -1deg; }
+.door:nth-child(4n)   { --tilt: 2.2deg; }
+.door:hover { transform: rotate(0deg) translateY(-6px) scale(1.03); box-shadow: 0 4px 6px rgba(0,0,0,.35), 0 20px 34px rgba(0,0,0,.4); }
+.door:focus-visible { outline: 3px solid var(--cream); outline-offset: 4px; }
+.photo {
+  aspect-ratio: 1 / 1; display: grid; place-items: center;
+  background: linear-gradient(145deg, #5d7148, var(--moss));
+  color: var(--cream); font-size: clamp(2.4rem, 8vw, 3.4rem);
+  box-shadow: inset 0 0 18px rgba(0,0,0,.35);
+}
+.door .caption {
+  height: 3rem; display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--hand); color: var(--ink); font-size: .95rem; padding: 0 .2rem;
+}
+.door .seen { opacity: 0; font-size: 1.1rem; color: var(--moss); transition: opacity .3s; }
+.door.opened .seen { opacity: 1; }
+.door.opened .photo { filter: saturate(.6) brightness(.8); }
+
+/* Modal */
+.overlay {
+  position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(10,20,10,.78); backdrop-filter: blur(3px);
+  overflow-y: auto;
+}
+.overlay.show { display: flex; }
+.card {
+  position: relative; width: min(420px, 100%); margin: auto;
+  background: var(--white); color: var(--ink); padding: 16px 16px 1.4rem;
+  box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  animation: develop .45s ease-out both;
+}
+@keyframes develop {
+  from { transform: rotate(-3deg) scale(.92); opacity: 0; }
+  to   { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+.frame { aspect-ratio: 1 / 1; background: #d9d9d9; overflow: hidden; display: grid; place-items: center; }
+.frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.placeholder { color: #6b6b6b; font-family: system-ui, sans-serif; font-size: .95rem; text-align: center; padding: 1rem; }
+.date { margin: 1rem 0 0; font-family: var(--hand); font-size: .85rem; color: var(--moss); }
+.card h2 { margin: .2rem 0 .5rem; font-family: var(--hand); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
+.card p.msg { margin: 0; line-height: 1.6; font-size: 1.02rem; white-space: pre-line; }
+.nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.2rem; }
+.btn {
+  font: inherit; font-size: .9rem; cursor: pointer; color: var(--cream); background: var(--moss);
+  border: 0; padding: .5rem .9rem; border-radius: 2px;
+}
+.btn:hover { background: #3b4c2e; }
+.btn:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
+.btn[disabled] { opacity: .35; cursor: default; }
+.close { position: absolute; top: -14px; right: -14px; width: 34px; height: 34px; border-radius: 50%; padding: 0; font-size: 1.2rem; background: var(--forest); border: 2px solid var(--cream); }
+@media (max-width: 420px) { .grid { grid-template-columns: repeat(2, 1fr); gap: 1.6rem 1rem; } }
+@media (prefers-reduced-motion: reduce) { .door, .card { transition: none; animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p id="subtitle"></p>
+</header>
+<main class="grid" id="grid" aria-label="Advent calendar doors"></main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="card" id="card">
+    <button class="btn close" id="close" aria-label="Close">×</button>
+    <div class="frame" id="m-frame"></div>
+    <p class="date" id="m-date"></p>
+    <h2 id="m-title"></h2>
+    <p class="msg" id="m-msg"></p>
+    <div class="nav">
+      <button class="btn" id="prev">Previous</button>
+      <button class="btn" id="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var days = CONFIG.slice(0, 31);
+  var grid = document.getElementById("grid");
+  var overlay = document.getElementById("overlay");
+  var current = -1, lastFocus = null, opened = {};
+  var KEY = "advent-opened";
+
+  document.getElementById("title").textContent = PAGE_TITLE;
+  document.getElementById("subtitle").textContent = PAGE_SUBTITLE;
+  document.title = PAGE_TITLE;
+
+  try { opened = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { opened = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch (e) {} }
+
+  days.forEach(function (d, i) {
+    var n = i + 1;
+    var b = document.createElement("button");
+    b.className = "door" + (opened[n] ? " opened" : "");
+    b.type = "button";
+    b.setAttribute("aria-label", "Open door for " + MONTH_NAME + " " + n);
+    b.innerHTML = '<div class="photo" aria-hidden="true">' + n + '</div>' +
+      '<div class="caption"><span>' + MONTH_NAME + ' ' + n + '</span><span class="seen" aria-hidden="true">✓</span></div>';
+    b.addEventListener("click", function () { lastFocus = b; openDay(i); });
+    grid.appendChild(b);
+  });
+
+  function setImage(frame, src) {
+    frame.innerHTML = "";
+    var ph = document.createElement("div");
+    ph.className = "placeholder";
+    ph.textContent = "Add your image here";
+    frame.appendChild(ph);
+    if (!src) return;
+    var img = new Image();
+    img.alt = "";
+    img.onload = function () { frame.innerHTML = ""; frame.appendChild(img); };
+    img.src = src; // on error the placeholder simply stays
+  }
+
+  function openDay(i) {
+    current = i;
+    var d = days[i], n = i + 1;
+    setImage(document.getElementById("m-frame"), d.image);
+    document.getElementById("m-date").textContent = MONTH_NAME + " " + n;
+    document.getElementById("m-title").textContent = d.title || "";
+    document.getElementById("m-msg").textContent = d.message || "";
+    document.getElementById("prev").disabled = i === 0;
+    document.getElementById("next").disabled = i === days.length - 1;
+    overlay.classList.add("show");
+    document.getElementById("close").focus();
+    opened[n] = true; save();
+    grid.children[i].classList.add("opened");
+    // restart the "developing" animation when moving between days
+    var card = document.getElementById("card");
+    card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+  }
+
+  function closeModal() {
+    overlay.classList.remove("show");
+    if (lastFocus) lastFocus.focus();
+  }
+
+  document.getElementById("close").addEventListener("click", closeModal);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+  document.getElementById("prev").addEventListener("click", function () { if (current > 0) openDay(current - 1); });
+  document.getElementById("next").addEventListener("click", function () { if (current < days.length - 1) openDay(current + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (!overlay.classList.contains("show")) return;
+    if (e.key === "Escape") closeModal();
+    if (e.key === "ArrowLeft" && current > 0) openDay(current - 1);
+    if (e.key === "ArrowRight" && current < days.length - 1) openDay(current + 1);
+  });
+})();
+</script>
+</body>
+</html>
