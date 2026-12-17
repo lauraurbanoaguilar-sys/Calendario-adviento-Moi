@@ -129,7 +129,8 @@ header p { margin: .6rem 0 0; font-style: italic; opacity: .8; }
   to   { transform: rotate(0deg) scale(1); opacity: 1; }
 }
 .frame { aspect-ratio: 1 / 1; background: #d9d9d9; overflow: hidden; display: grid; place-items: center; }
-.frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.frame.video { aspect-ratio: 16 / 9; background: #000; }
+.frame video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
 .placeholder { color: #6b6b6b; font-family: system-ui, sans-serif; font-size: .95rem; text-align: center; padding: 1rem; }
 .date { margin: 1rem 0 0; font-family: var(--hand); font-size: .85rem; color: var(--moss); }
 .card h2 { margin: .2rem 0 .5rem; font-family: var(--hand); font-weight: 400; font-size: 1.6rem; line-height: 1.2; }
@@ -195,23 +196,43 @@ header p { margin: .6rem 0 0; font-style: italic; opacity: .8; }
     grid.appendChild(b);
   });
 
-  function setImage(frame, src) {
+   function setMedia(frame, src) {
     frame.innerHTML = "";
+    frame.classList.remove("video");
     var ph = document.createElement("div");
     ph.className = "placeholder";
     ph.textContent = "Add your image here";
     frame.appendChild(ph);
     if (!src) return;
-    var img = new Image();
-    img.alt = "";
-    img.onload = function () { frame.innerHTML = ""; frame.appendChild(img); };
-    img.src = src; // on error the placeholder simply stays
+
+    var isVideo = /\.(mp4|webm|ogv|mov|m4v)$/i.test(src);
+
+    if (isVideo) {
+      frame.classList.add("video");
+      var v = document.createElement("video");
+      v.src = src;
+      v.controls = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      v.addEventListener("loadedmetadata", function () {
+        frame.innerHTML = "";
+        frame.appendChild(v);
+      });
+      // si falla la carga, el placeholder se queda
+    } else {
+      var img = new Image();
+      img.alt = "";
+      img.onload = function () { frame.innerHTML = ""; frame.appendChild(img); };
+      img.src = src;
+    }
   }
 
   function openDay(i) {
     current = i;
+    var oldV = overlay.querySelector("video");
+    if (oldV) oldV.pause();
     var d = days[i], n = i + 1;
-    setImage(document.getElementById("m-frame"), d.image);
+    setMedia(document.getElementById("m-frame"), d.image);
     document.getElementById("m-date").textContent = MONTH_NAME + " " + n;
     document.getElementById("m-title").textContent = d.title || "";
     document.getElementById("m-msg").textContent = d.message || "";
@@ -226,7 +247,9 @@ header p { margin: .6rem 0 0; font-style: italic; opacity: .8; }
     card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
   }
 
-  function closeModal() {
+ function closeModal() {
+    var v = overlay.querySelector("video");
+    if (v) v.pause();
     overlay.classList.remove("show");
     if (lastFocus) lastFocus.focus();
   }
