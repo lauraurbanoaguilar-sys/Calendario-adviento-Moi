@@ -216,6 +216,9 @@ header p { margin: .6rem 0 0; font-style: italic; opacity: .8; }
       v.playsInline = true;
       v.preload = "metadata";
       v.addEventListener("loadedmetadata", function () {
+        if (v.videoWidth && v.videoHeight) {
+          frame.style.aspectRatio = v.videoWidth + " / " + v.videoHeight;
+        }
         frame.innerHTML = "";
         frame.appendChild(v);
       });
